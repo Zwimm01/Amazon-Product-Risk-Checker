@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Risk Checker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 280px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      background: #ffffff;
+      color: #111827;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon { font-size: 24px; }
+
+    .header-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* Body */
+    .body { padding: 14px 16px; }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-label {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .toggle-sub {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 1px;
+    }
+
+    /* Switch */
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background-color: #d1d5db;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background-color: #16a34a; }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    /* Status */
+    .status-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status-card.on-product {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .status-card.off-product {
+      background: #f9fafb;
+      border-color: #e5e7eb;
+      color: #6b7280;
+    }
+
+    .status-icon { font-size: 16px; display: block; margin-bottom: 4px; }
+
+    /* Risk quick view (shown when on product page) */
+    #quick-risk { margin-bottom: 12px; display: none; }
+
+    .risk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1.5px solid;
+    }
+
+    .risk-pill.low    { background: #dcfce7; border-color: #86efac; color: #16a34a; }
+    .risk-pill.medium { background: #fef3c7; border-color: #fcd34d; color: #d97706; }
+    .risk-pill.high   { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
+
+    /* How it works */
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 6px; }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: #374151;
+      line-height: 1.4;
+    }
+
+    .step-num {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 10px 16px;
+      border-top: 1px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .version { font-size: 10px; color: #9ca3af; }
+
+    .amazon-link {
+      font-size: 11px;
+      color: #1d4ed8;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+    .amazon-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="header-icon">🛡️</span>
+    <div class="header-text">
+      <h1>Amazon Risk Checker</h1>
+      <p>Smart product safety analysis</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- Toggle -->
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Extension Enabled</div>
+        <div class="toggle-sub">Shows panel on product pages</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Status -->
+    <div id="status-card" class="status-card off-product">
+      <span class="status-icon">ℹ️</span>
+      Navigate to an Amazon product page to see the risk analysis panel.
+    </div>
+
+    <!-- How it works -->
+    <div class="section-title">How it works</div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <span>Open any Amazon product listing</span>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <span>The panel auto-appears in the bottom-right corner</span>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span>Get a risk score based on rating, reviews &amp; seller</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="version">v1.0.0 MVP</span>
+    <button class="amazon-link" id="goto-amazon">Open Amazon →</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
